@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Brazucas - Página Oficial / Official Page</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: url("Brazucas.jpeg") no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(255,255,255,0.9);
+      z-index: -1;
+    }
+
+    header {
+      text-align: center;
+      background: #2e8b2e;
+      color: white;
+      padding: 15px;
+    }
+
+    nav {
+      text-align: center;
+      background: #256b25;
+      padding: 10px;
+    }
+    nav a {
+      color: white;
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    section {
+      background: #fff;
+      margin: 20px;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    h2 { color: #2e8b2e; }
+
+    /* jogadores em grade */
+    #roster .players {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+    .player-card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .player-card img {
+      max-width: 100px;
+      border-radius: 50%;
+      margin-bottom: 8px;
+    }
+
+    .game-card, .video-box {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      background: #fff;
+    }
+
+    iframe { max-width: 100%; }
+
+    #donations button {
+      background: #0070ba;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #donations button:hover {
+      background: #004f87;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚽ Brazucas - Chico, CA ⚽</h1>
+    <p>🇧🇷 Nascidos para jogar futebol | 🇺🇸 Born to play soccer</p>
+  </header>
+
+  <nav>
+    <a href="#roster">Elenco / Roster</a>
+    <a href="#schedule">Jogos / Matches</a>
+    <a href="#videos">Vídeos / Highlights</a>
+    <a href="#donations">💰 Doações / Donations</a>
+    <a href="login.html">🔑 Login</a>
+  </nav>
+
+  <!-- Jogadores -->
+  <section id="roster">
+    <h2>🇧🇷 Elenco | 🇺🇸 Roster</h2>
+    <div class="players" id="playerList"></div>
+  </section>
+
+  <!-- Jogos -->
+  <section id="schedule">
+    <h2>🇧🇷 Próximos Jogos | 🇺🇸 Upcoming Matches</h2>
+    <div id="gameList"></div>
+  </section>
+
+  <!-- Vídeos -->
+  <section id="videos">
+    <h2>🇧🇷 Melhores Momentos | 🇺🇸 Highlights</h2>
+    <div id="videoList"></div>
+  </section>
+
+  <!-- Doações -->
+  <section id="donations">
+    <h2>💰 🇧🇷 Doações | 🇺🇸 Donations</h2>
+
+    <p>
+      🇧🇷 <b>Ajude o Brazucas:</b> Contribua para apoiar nosso time!  
+      Sua ajuda faz a diferença ⚽💚
+    </p>
+
+    <p>
+      🇺🇸 <b>Support Brazucas:</b> Help us keep the team strong!  
+      Your contribution makes a difference ⚽💚
+    </p>
+
+    <!-- Botão do PayPal -->
+    <form action="https://www.paypal.com/donate" method="post" target="_blank">
+      <!-- Coloque seu e-mail do PayPal aqui -->
+      <input type="hidden" name="business" value="SEU_EMAIL_PAYPAL@EXEMPLO.COM">
+      <input type="hidden" name="currency_code" value="USD">
+      <button type="submit">💳 Doar com PayPal / Donate with PayPal</button>
+    </form>
+
+    <!-- Pix -->
+    <p>
+      🇧🇷 Doe via <b>Pix:</b><br>
+      <b>chavepix@exemplo.com</b>
+    </p>
+
+    <p>
+      🇺🇸 Donate via <b>Pix (Brazil only):</b><br>
+      <b>chavepix@exemplo.com</b>
+    </p>
+  </section>
+
+  <script>
+    // ===== Jogadores =====
+    function renderPlayers() {
+      const playerList = document.getElementById('playerList');
+      const players = JSON.parse(localStorage.getItem('players')) || [];
+      playerList.innerHTML = '';
+      players.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.innerHTML = `
+          <img src="${p.photo}" alt="${p.name}">
+          <h4>${p.name}</h4>
+          <p>#${p.number} - ${p.position}</p>
+          <p>🇧🇷 Idade: ${p.age} | 🇺🇸 Age: ${p.age}</p>
+        `;
+        playerList.appendChild(card);
+      });
+    }
+
+    // ===== Jogos =====
+    function renderGames() {
+      const gameList = document.getElementById('gameList');
+      const games = JSON.parse(localStorage.getItem('games')) || [];
+      gameList.innerHTML = '';
+      games.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.innerHTML = `
+          <h4>${g.date} vs ${g.opponent}</h4>
+          <p>🇧🇷 Notas: ${g.notes} | 🇺🇸 Notes: ${g.notes}</p>
+        `;
+        gameList.appendChild(card);
+      });
+    }
+
+    // ===== Vídeos =====
+    function renderVideos() {
+      const videoList = document.getElementById('videoList');
+      const videos = JSON.parse(localStorage.getItem('videos')) || [];
+      videoList.innerHTML = '';
+      videos.forEach(v => {
+        const box = document.createElement('div');
+        box.className = "video-box";
+        const iframe = document.createElement('iframe');
+        iframe.width = "300"; iframe.height = "180"; iframe.allowFullscreen = true;
+        if (v.type === "youtube") {
+          iframe.src = `https://www.youtube.com/embed/${v.id}`;
+        } else if (v.type === "facebook") {
+          iframe.src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.id)}&show_text=false&width=300`;
+        }
+        box.appendChild(iframe);
+        videoList.appendChild(box);
+      });
+    }
+
+    // carregar tudo
+    renderPlayers();
+    renderGames();
+    renderVideos();
+  </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Administração - Brazucas</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f5f5f5; }
+    nav { background: #2e8b2e; padding: 10px; text-align: center; }
+    nav a { color: #fff; margin: 0 10px; text-decoration: none; font-weight: bold; }
+    section { background: #fff; margin: 20px; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    h2 { color: #2e8b2e; }
+    .player-card, .game-card, .video-box { border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 5px; background: #fff; }
+    .player-card img { max-width: 80px; border-radius: 50%; }
+    input, textarea { width: 100%; margin: 5px 0; padding: 6px; }
+    button { background: #2e8b2e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-top: 5px; }
+    button:hover { background: #256b25; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">🏟 Página Pública / Public Page</a>
+    <a href="login.html">🚪 Sair / Logout</a>
+  </nav>
+
+  <!-- Jogadores -->
+  <section id="roster">
+    <h2>🇧🇷 Cadastro de Jogadores | 🇺🇸 Player Registration</h2>
+    <form id="playerForm">
+      <input type="text" id="playerName" placeholder="Nome / Name" required>
+      <input type="number" id="playerAge" placeholder="Idade / Age" required>
+      <input type="text" id="playerPosition" placeholder="Posição / Position" required>
+      <input type="number" id="playerNumber" placeholder="Número / Number" required>
+      <input type="file" id="playerPhoto" accept="image/*" required>
+      <button type="submit">Cadastrar / Add Player</button>
+    </form>
+    <div id="playerList"></div>
+  </section>
+
+  <!-- Jogos -->
+  <section id="schedule">
+    <h2>🇧🇷 Cadastro de Jogos | 🇺🇸 Match Registration</h2>
+    <form id="gameForm">
+      <input type="text" id="opponent" placeholder="Adversário / Opponent" required>
+      <input type="date" id="gameDate" required>
+      <textarea id="gameNotes" placeholder="Notas / Notes"></textarea>
+      <button type="submit">Adicionar Jogo / Add Match</button>
+    </form>
+    <div id="gameList"></div>
+  </section>
+
+  <!-- Vídeos -->
+  <section id="videos">
+    <h2>🇧🇷 Adicionar Vídeos | 🇺🇸 Add Videos</h2>
+    <form id="ytForm">
+      <label>YouTube:</label>
+      <input type="url" id="ytUrl" placeholder="Cole o link do YouTube / Paste YouTube link" required>
+      <button type="submit">Adicionar / Add</button>
+    </form>
+    <form id="fbForm">
+      <label>Facebook:</label>
+      <input type="url" id="fbUrl" placeholder="Cole o link do Facebook / Paste Facebook link" required>
+      <button type="submit">Adicionar / Add</button>
+    </form>
+    <div id="videoList"></div>
+  </section>
+
+  <script>
+    // Helpers
+    function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+    function loadData(key) { return JSON.parse(localStorage.getItem(key)) || []; }
+
+    // ===== Players =====
+    const playerForm = document.getElementById('playerForm');
+    const playerList = document.getElementById('playerList');
+    let players = loadData('players');
+
+    function renderPlayers() {
+      playerList.innerHTML = '';
+      players.forEach((p, index) => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.innerHTML = `
+          <img src="${p.photo}" alt="${p.name}">
+          <p><b>${p.name}</b> (#${p.number})</p>
+          <p>🇧🇷 Idade: ${p.age} | 🇺🇸 Age: ${p.age}</p>
+          <p>🇧🇷 Posição: ${p.position} | 🇺🇸 Position: ${p.position}</p>
+          <button onclick="removePlayer(${index})">❌ Remover / Remove</button>
+        `;
+        playerList.appendChild(card);
+      });
+    }
+
+    playerForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('playerName').value;
+      const age = document.getElementById('playerAge').value;
+      const position = document.getElementById('playerPosition').value;
+      const number = document.getElementById('playerNumber').value;
+      const file = document.getElementById('playerPhoto').files[0];
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        players.push({ name, age, position, number, photo: evt.target.result });
+        saveData('players', players);
+        renderPlayers();
+        playerForm.reset();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function removePlayer(index) {
+      players.splice(index, 1);
+      saveData('players', players);
+      renderPlayers();
+    }
+    renderPlayers();
+
+    // ===== Games =====
+    const gameForm = document.getElementById('gameForm');
+    const gameList = document.getElementById('gameList');
+    let games = loadData('games');
+
+    function renderGames() {
+      gameList.innerHTML = '';
+      games.forEach((g, index) => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.innerHTML = `<h4>${g.date} vs ${g.opponent}</h4>
+                          <p>🇧🇷 Notas: ${g.notes} | 🇺🇸 Notes: ${g.notes}</p>
+                          <button onclick="removeGame(${index})">❌ Remover / Remove</button>`;
+        gameList.appendChild(card);
+      });
+    }
+
+    gameForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const opponent = document.getElementById('opponent').value;
+      const date = document.getElementById('gameDate').value;
+      const notes = document.getElementById('gameNotes').value;
+      games.push({ opponent, date, notes });
+      saveData('games', games);
+      renderGames();
+      gameForm.reset();
+    });
+
+    function removeGame(index) {
+      games.splice(index, 1);
+      saveData('games', games);
+      renderGames();
+    }
+    renderGames();
+
+    // ===== Videos =====
+    const ytForm = document.getElementById('ytForm');
+    const fbForm = document.getElementById('fbForm');
+    const videoList = document.getElementById('videoList');
+    let videos = loadData('videos');
+
+    function renderVideos() {
+      videoList.innerHTML = '';
+      videos.forEach((v, index) => {
+        const box = document.createElement('div');
+        box.className = "video-box";
+        const iframe = document.createElement('iframe');
+        iframe.width = "300"; iframe.height = "180"; iframe.allowFullscreen = true;
+        if (v.type === "youtube") {
+          iframe.src = `https://www.youtube.com/embed/${v.id}`;
+        } else if (v.type === "facebook") {
+          iframe.src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.id)}&show_text=false&width=300`;
+        }
+        box.appendChild(iframe);
+        box.innerHTML += `<br><button onclick="removeVideo(${index})">❌ Remover / Remove</button>`;
+        videoList.appendChild(box);
+      });
+    }
+
+    ytForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const url = document.getElementById('ytUrl').value.trim();
+      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&?/]+)/);
+      if (ytMatch) {
+        videos.push({ type: "youtube", id: ytMatch[1] });
+        saveData('videos', videos);
+        renderVideos();
+        ytForm.reset();
+      } else {
+        alert("❌ Link inválido YouTube / Invalid YouTube link");
+      }
+    });
+
+    fbForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const url = document.getElementById('fbUrl').value.trim();
+      if (url.includes("facebook.com")) {
+        videos.push({ type: "facebook", id: url });
+        saveData('videos', videos);
+        renderVideos();
+        fbForm.reset();
+      } else {
+        alert("❌ Link inválido Facebook / Invalid Facebook link");
+      }
+    });
+
+    function removeVideo(index) {
+      videos.splice(index, 1);
+      saveData('videos', videos);
+      renderVideos();
+    }
+    renderVideos();
+  </script>
+</body>
+</html>
